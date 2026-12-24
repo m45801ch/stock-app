@@ -863,6 +863,17 @@ function doGet(e) {
             </div>
           </div>
 
+          <!-- 持股差異檢查 -->
+          <div class="sync-section">
+            <h3>持股差異檢查</h3>
+            <p style="font-size:12px; margin:4px 0 8px;">逐檔比對雲端備份與本機持股，先列差異，你勾選確認後才套用到本機，未勾選不動。</p>
+            <div class="sync-buttons">
+              <button type="button" id="sync-diff-check" class="btn-secondary">檢查持股差異</button>
+              <button type="button" id="sync-diff-apply" class="btn-secondary" disabled>套用勾選項目</button>
+            </div>
+            <div id="sync-diff-list" style="font-size:13px; margin-top:8px;"></div>
+          </div>
+
           <div class="sync-status" style="margin-top: 16px; border-top: 1px solid var(--border-color); padding-top: 12px;">
             上次同步時間：<span id="sync-status-time" style="font-weight: 600;">從未同步</span>
           </div>
