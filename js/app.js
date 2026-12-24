@@ -1104,6 +1104,43 @@
       }
     });
 
+    let diffCloudData = null;
+    document.getElementById('sync-diff-check')?.addEventListener('click', async (e) => {
+      const listEl = document.getElementById('sync-diff-list');
+      const applyBtn = document.getElementById('sync-diff-apply');
+      try {
+        e.target.disabled = true; e.target.textContent = '比對中...';
+        const { rows, cloud } = await window.StockSync.checkHoldingsDiff();
+        diffCloudData = cloud;
+        const diffs = rows.filter(r => !r.same);
+        if (!diffs.length) {
+          listEl.innerHTML = '兩邊持股一致，沒有差異。';
+          applyBtn.disabled = true;
+        } else {
+          listEl.innerHTML = diffs.map(r =>
+            `<label style="display:flex; gap:6px; align-items:center; padding:4px 0; flex-wrap:wrap;">
+               <input type="checkbox" class="sync-diff-item" value="${r.symbol}">
+               <span><b>${r.name} ${r.symbol}</b> 雲端 ${r.cloudShares.toLocaleString()} 股／本機 ${r.localShares.toLocaleString()} 股（差 ${r.diff > 0 ? '+' : ''}${r.diff.toLocaleString()}）</span>
+             </label>`).join('');
+          applyBtn.disabled = false;
+        }
+      } catch (err) {
+        listEl.textContent = '檢查失敗: ' + err.message;
+      } finally {
+        e.target.disabled = false; e.target.textContent = '檢查持股差異';
+      }
+    });
+    document.getElementById('sync-diff-apply')?.addEventListener('click', async () => {
+      const picked = [...document.querySelectorAll('.sync-diff-item:checked')].map(x => x.value);
+      if (!picked.length) { alert('請先勾選要套用的項目'); return; }
+      if (!confirm(`確定把雲端 ${picked.join('、')} 的持股套用到本機？未勾選項目不動。`)) return;
+      try {
+        await window.StockSync.applyHoldingsDiff(diffCloudData, picked);
+        alert('已套用勾選項目，請再按「檢查持股差異」確認兩邊一致。');
+        await refreshPortfolio();
+      } catch (err) { alert('套用失敗: ' + err.message); }
+    });
+
     syncCfUp?.addEventListener('click', async () => {
       try {
         syncCfUp.disabled = true;
